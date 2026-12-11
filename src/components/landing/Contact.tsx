@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useState } from 'react';
 import { FiMail, FiLinkedin, FiGithub } from 'react-icons/fi';
 import { SOCIAL_LINKS } from '../../data/links';
 
