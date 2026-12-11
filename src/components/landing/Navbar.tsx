@@ -9,42 +9,46 @@ export default function Navbar() {
 
   const closeMenu = () => setIsOpen(false);
 
-  // Smooth scroll logic when navigating to a hash (e.g., /#about)
+  // Close menu when the route changes
+  useEffect(() => {
+    closeMenu();
+  }, [location.pathname]);
+
+  // Handle smooth scrolling to hash sections
   useEffect(() => {
     if (location.hash) {
-      const element = document.getElementById(location.hash.substring(1));
+      const id = location.hash.replace('#', '');
+      const element = document.getElementById(id);
       if (element) {
-        // Slight delay ensures the DOM is fully rendered before scrolling
-        setTimeout(() => {
+        requestAnimationFrame(() => {
           element.scrollIntoView({ behavior: 'smooth' });
-        }, 100);
+        });
       }
     }
-  }, [location]);
+  }, [location.hash]);
 
   const handleNavClick = (section: string) => {
     closeMenu();
-    // If we are already on the home page, scroll smoothly.
-    // If not, use navigate to go to the home page with the hash.
+    const id = section.toLowerCase();
+
     if (location.pathname === '/') {
-      const element = document.getElementById(section.toLowerCase());
+      const element = document.getElementById(id);
       if (element) {
         element.scrollIntoView({ behavior: 'smooth' });
-        // Optional: update the URL hash without jumping
-        window.history.pushState(null, '', `/#${section.toLowerCase()}`);
+        navigate(`/#${id}`, { replace: true });
       }
     } else {
-      navigate(`/#${section.toLowerCase()}`);
+      navigate(`/#${id}`);
     }
   };
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-[#E5EAF0]">
-      <nav className="max-w-6xl mx-auto px-6 flex items-center justify-between h-16 relative" aria-label="Main">
+      <nav className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between relative">
         
         {/* Logo */}
         <Link 
-          className="font-extrabold text-[#0B1F3A] tracking-tight z-50" 
+          className="font-extrabold text-[#0B1F3A] tracking-tight text-lg z-50" 
           to="/"
           onClick={() => {
             closeMenu();
@@ -54,38 +58,50 @@ export default function Navbar() {
           SANI ALIYU MUHAMMAD.
         </Link>
 
-        {/* Mobile Menu Button (Hamburger) */}
+        {/* Mobile Hamburger Button (Visible only on small screens) */}
         <button
-          className="block md:hidden bg-transparent border-0 text-2xl cursor-pointer text-[#0B1F3A] z-50"
-          aria-label={isOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isOpen}
-          onClick={() => setIsOpen(!isOpen)}
+          className="md:hidden text-2xl text-[#0B1F3A] z-50 p-2 -mr-2"
+          onClick={() => setIsOpen(true)}
+          aria-label="Open menu"
         >
-          {isOpen ? <FiX /> : <FiMenu />}
+          <FiMenu />
         </button>
 
-        {/* Dark Backdrop Overlay (Mobile only) */}
-        {isOpen && (
-          <div 
-            className="fixed inset-0 bg-black/40 md:hidden z-40"
-            onClick={closeMenu}
-            aria-hidden="true"
-          />
-        )}
+        {/* Dark Backdrop Overlay for Mobile */}
+        <div 
+          className={`fixed inset-0 bg-black/40 z-40 transition-opacity duration-300 md:hidden ${
+            isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          }`}
+          onClick={closeMenu}
+          aria-hidden="true"
+        />
 
-        {/* Navigation Links / Mobile Sidebar */}
+        {/* Navigation Links (Desktop Inline / Mobile Sidebar) */}
         <ul
           className={`
-            md:flex md:items-center md:gap-8 md:static md:h-auto md:w-auto md:bg-transparent md:border-none md:shadow-none md:translate-x-0 md:flex-row md:py-0 md:px-0
-            fixed top-0 right-0 h-screen w-[250px] bg-white z-50 flex-col items-start pt-24 px-6 shadow-2xl transition-transform duration-300 ease-in-out
+            fixed top-0 right-0 h-screen w-[280px] bg-white z-50 flex flex-col pt-6 px-6 shadow-2xl transition-transform duration-300 ease-in-out
+            md:static md:h-auto md:w-auto md:bg-transparent md:flex-row md:items-center md:gap-8 md:p-0 md:shadow-none md:translate-x-0
             ${isOpen ? 'translate-x-0' : 'translate-x-full'}
           `}
         >
+          {/* Mobile Sidebar Header (Close Button) */}
+          <div className="flex items-center justify-between w-full border-b border-[#E5EAF0] pb-4 mb-2 md:hidden">
+            <span className="font-extrabold text-[#0B1F3A]">Menu</span>
+            <button
+              onClick={closeMenu}
+              className="text-2xl text-[#0B1F3A] hover:text-[#17365D] p-2 -mr-2"
+              aria-label="Close menu"
+            >
+              <FiX />
+            </button>
+          </div>
+
+          {/* Links */}
           {['Home', 'About', 'Projects', 'Experience', 'Skills', 'Contact'].map((item) => (
-            <li key={item} className="w-full py-3 border-b border-[#E5EAF0] md:border-none md:py-0 md:w-auto">
+            <li key={item} className="w-full border-b border-[#E5EAF0] md:border-none md:w-auto">
               <button
                 onClick={() => handleNavClick(item)}
-                className="block text-left w-full text-base font-medium text-[#667085] hover:text-[#0B1F3A] transition-colors duration-200 md:text-sm"
+                className="block text-left w-full py-4 text-base font-medium text-[#667085] hover:text-[#0B1F3A] transition-colors duration-200 md:text-sm md:py-0"
               >
                 {item}
               </button>
@@ -93,16 +109,17 @@ export default function Navbar() {
           ))}
           
           {/* Download CV Button */}
-          <li className="w-full mt-6 md:w-auto md:mt-0">
+          <li className="mt-6 md:mt-0 w-full md:w-auto">
             <a
-              className="flex justify-center items-center px-4 py-3 text-sm font-semibold rounded-md bg-[#0B1F3A] text-white border border-[#0B1F3A] hover:bg-[#17365D] transition-colors duration-200 w-full md:w-auto md:py-2"
               href="/Sani_Aliyu_Muhammad_Frontend_Dev.pdf" 
               download
+              className="flex justify-center items-center px-4 py-3 text-sm font-semibold rounded-md bg-[#0B1F3A] text-white border border-[#0B1F3A] hover:bg-[#17365D] transition-colors duration-200 w-full md:w-auto md:py-2"
             >
               Download CV
             </a>
           </li>
         </ul>
+
       </nav>
     </header>
   );
