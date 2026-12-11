@@ -17,11 +17,7 @@ interface FormErrors {
   message?: string;
 }
 
-const LINKS = {
-  email: "your-email@example.com", // Update this!
-  linkedin: "https://www.linkedin.com/in/YOUR-HANDLE", // Update this!
-  github: "https://github.com/YOUR-HANDLE" // Update this!
-};
+
 
 const FORM_ENDPOINT = ""; // e.g. "https://formspree.io/f/xxxxxxx". Empty = form shows "not connected".
 
@@ -75,8 +71,8 @@ export default function Contact() {
     return isValid;
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
+    
     setStatus({ type: '', message: '' });
 
     if (!validateForm()) return;
